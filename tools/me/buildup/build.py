@@ -93,9 +93,8 @@ def shipout(P, B):
     """문제 쪽: 가운데 세로줄 · 쪽 번호 상자 · QR(1쪽 위, 2쪽부터 아래 + 학습지 번호). 해설 쪽: 쪽 번호."""
     qr_top = (r'\node[anchor=north east,inner sep=0pt]at([xshift=-13mm,yshift=-7mm]current page.north east){\qrcode[height=15mm,level=M]{%s}};'
               r'\node[anchor=north east,inner sep=0pt,font=\fontsize{6.6}{8}\selectfont]at([xshift=-13mm,yshift=-22.8mm]current page.north east){%s};' % (QR_TEX, FMT_NO))
-    qr_bot = (r'\node[anchor=south east,inner sep=0pt]at([xshift=-13mm,yshift=5mm]current page.south east){\qrcode[height=14mm,level=M]{%s}};'
-              r'\node[anchor=south east,inner sep=0pt,align=right,font=\fontsize{7.4}{10}\selectfont]at([xshift=-29.5mm,yshift=5.4mm]current page.south east){학습지 번호\\{\bfseries %s}};'
-              r'\node[anchor=south west,inner sep=0pt,align=left,font=\fontsize{7}{9.6}\selectfont,text=black!70]at([xshift=13mm,yshift=5.4mm]current page.south west){QR을 찍거나 학습지 번호를 입력하면\\Solvi에서 바로 채점할 수 있습니다.};' % (QR_TEX, FMT_NO))
+    qr_bot = (r'\node[anchor=south east,inner sep=0pt]at([xshift=-13mm,yshift=8.3mm]current page.south east){\qrcode[height=14mm,level=M]{%s}};'
+              r'\node[anchor=south east,inner sep=0pt,align=right,font=\fontsize{7.4}{10}\selectfont]at([xshift=-29.5mm,yshift=8.7mm]current page.south east){학습지 번호\\{\bfseries %s}};' % (QR_TEX, FMT_NO))
     return (r'\AddToShipoutPictureBG{\ifnum\value{page}>0\relax\ifnum\value{page}<%d\relax' % (P + 1) +
             r'\begin{tikzpicture}[remember picture,overlay]'
             r'\ifnum\value{page}=1\draw[black!75,line width=.4pt]([yshift=-66mm]current page.north)--([yshift=24mm]current page.south);' + qr_top +
