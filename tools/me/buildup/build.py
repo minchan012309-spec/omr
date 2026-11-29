@@ -4,7 +4,10 @@
 문제은행(bank/hw*.json)의 해원고 부교재 원본 148문항(153~300번)을 1~148번으로 다시 매겨
 「미적분 I 서바이벌 모의평가」 양식(표지 → 문제 → 뒷면 → 빠른 정답 → 정답 및 해설)으로 만든다.
 
-  python3 tools/me/buildup/build.py --fonts <글꼴 폴더> --out <출력 폴더>
+  python3 tools/me/buildup/build.py --fonts <글꼴 폴더> --out <출력 폴더> [--preset presets/<이름>.json]
+
+--preset 을 주면 그 프리셋(과목 · 문항 코드 · 학습지 번호)으로 만든다. 프리셋에 bank(문항 JSON 글롭), subject(표지 과목명),
+bigunits(큰단원 이름) 가 있으면 역학과 에너지처럼 다른 과목도 같은 양식으로 만든다.
 
 글꼴 폴더에 ShinMyeongjo.ttf, KoPubWorldBold.ttf, KoPubDotumMedium.ttf, HYHWPEQ.ttf,
 latinmodern-math.otf 가 있어야 한다(latinmodern-math.otf 는 lib/latex/ 에 있음).
@@ -16,32 +19,42 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, HERE)
 import conv  # noqa: E402
 
-PRESET = json.load(open(os.path.join(ROOT, 'presets', 'me-haewon-buildup.json'), encoding='utf-8'))
+def _preset_arg():
+    for i, a in enumerate(sys.argv):
+        if a == '--preset' and i + 1 < len(sys.argv): return sys.argv[i + 1]
+    return os.path.join(ROOT, 'presets', 'me-haewon-buildup.json')
+
+PRESET = json.load(open(_preset_arg(), encoding='utf-8'))
 WSID = PRESET['id']
 TITLE = PRESET['title']
-SUBJ = '물질과 에너지'
+SUBJ = PRESET.get('subject', '물질과 에너지')
 QR_URL = "https://solvi.win/#ws=" + WSID
 QR_TEX = QR_URL.replace("#", r"\#")
 FMT_NO = WSID[:4] + '-' + WSID[4:]
 PHRASE = PRESET['phrase']
 ORG = '한국시험잘보고싶음협회'
-UNITS = {'Ⅲ': 'Ⅲ. 화학 변화의 자발성', 'Ⅳ': 'Ⅳ. 반응 속도'}
+UNITS = PRESET.get('bigunits', {'Ⅲ': 'Ⅲ. 화학 변화의 자발성', 'Ⅳ': 'Ⅳ. 반응 속도'})
 MAXPER = 2
+NITEMS = 0
+COUNTTXT = ''
 H1, H2 = 198.0, 232.0     # 1쪽 / 2쪽부터 단 높이(mm)
 GMIN = 30.0               # 같은 단 두 문항 사이 최소 풀이 공간(mm)
 
 
 def load():
     byc = {}
-    for f in sorted(glob.glob(os.path.join(ROOT, 'bank', 'hw*.json'))):
+    for f in sorted(glob.glob(os.path.join(ROOT, PRESET.get('bank', 'bank/hw*.json')))):
         for x in json.load(open(f, encoding='utf-8')):
             byc[x['code']] = x
     items = [byc[c] for c in PRESET['codes']]
-    assert len(items) == 148 and all(x.get('hw') == 'o' for x in items)
+    assert len(items) == len(PRESET['codes']) and all(x.get('hw') == 'o' for x in items)
     return items
 
 
 def unit_label(x):
+    if x.get('hwsub'):   # 학교 소단원 번호가 있는 문항(역학과 에너지): 「Ⅱ. 열과 에너지   03. 열역학 제1법칙」
+        big, n = x['hwsub'].split('-')
+        return '%s \\quad %02d. %s' % (UNITS[big], int(n), x['hwunit'])
     big = x['sub'].split('-')[0]
     no = '%02d' % ('ABC'.index(x['sub'].split('-')[1]) + 1)
     return '%s \\quad %s. %s' % (UNITS[big], no, x['subname'])
@@ -80,9 +93,8 @@ def shipout(P, B):
     """문제 쪽: 가운데 세로줄 · 쪽 번호 상자 · QR(1쪽 위, 2쪽부터 아래 + 학습지 번호). 해설 쪽: 쪽 번호."""
     qr_top = (r'\node[anchor=north east,inner sep=0pt]at([xshift=-13mm,yshift=-7mm]current page.north east){\qrcode[height=15mm,level=M]{%s}};'
               r'\node[anchor=north east,inner sep=0pt,font=\fontsize{6.6}{8}\selectfont]at([xshift=-13mm,yshift=-22.8mm]current page.north east){%s};' % (QR_TEX, FMT_NO))
-    qr_bot = (r'\node[anchor=south east,inner sep=0pt]at([xshift=-13mm,yshift=5mm]current page.south east){\qrcode[height=14mm,level=M]{%s}};'
-              r'\node[anchor=south east,inner sep=0pt,align=right,font=\fontsize{7.4}{10}\selectfont]at([xshift=-29.5mm,yshift=5.4mm]current page.south east){학습지 번호\\{\bfseries %s}};'
-              r'\node[anchor=south west,inner sep=0pt,align=left,font=\fontsize{7}{9.6}\selectfont,text=black!70]at([xshift=13mm,yshift=5.4mm]current page.south west){QR을 찍거나 학습지 번호를 입력하면\\Solvi에서 바로 채점할 수 있습니다.};' % (QR_TEX, FMT_NO))
+    qr_bot = (r'\node[anchor=south east,inner sep=0pt]at([xshift=-13mm,yshift=8.3mm]current page.south east){\qrcode[height=14mm,level=M]{%s}};'
+              r'\node[anchor=south east,inner sep=0pt,align=right,font=\fontsize{7.4}{10}\selectfont]at([xshift=-29.5mm,yshift=8.7mm]current page.south east){학습지 번호\\{\bfseries %s}};' % (QR_TEX, FMT_NO))
     return (r'\AddToShipoutPictureBG{\ifnum\value{page}>0\relax\ifnum\value{page}<%d\relax' % (P + 1) +
             r'\begin{tikzpicture}[remember picture,overlay]'
             r'\ifnum\value{page}=1\draw[black!75,line width=.4pt]([yshift=-66mm]current page.north)--([yshift=24mm]current page.south);' + qr_top +
@@ -173,7 +185,7 @@ def cover_tex(npages):
     a(r'\draw[line width=.5pt,fill=black!8](%s,%s)rectangle(%s,%s);' % (X(138), X(347), X(535), X(378)))
     a(r'\node[anchor=center,font=\KoMed\fontsize{10.4}{13}\selectfont] at (%s,%s){%s};' % (X(336.5), X(362.5), PHRASE))
     a(r'\draw[line width=.5pt](%s,%s)rectangle(%s,%s);' % (X(81), X(573), X(627), X(811)))
-    line(599, '※ 소단원 순서대로 148문항을 이어서 실었습니다. 문제지를 확인하고, 답을 정확히 표시하시오.', x=96, size='9.6')
+    line(599, '※ 소단원 순서대로 %d문항을 이어서 실었습니다. 문제지를 확인하고, 답을 정확히 표시하시오.' % NITEMS, x=96, size='9.6')
     a(r'\node[anchor=west] at (%s,%s){\KoMed $\bigcirc$ 문제지};' % (X(113), X(637)))
     a(r'\draw[dotted,line width=.6pt](%s,%s)--(%s,%s);' % (X(217), X(637), X(523), X(637)))
     a(r'\node[anchor=west,font=\KoMed\fontsize{10.4}{13}\selectfont] at (%s,%s){1$\sim$%d쪽};' % (X(532), X(637), npages))
@@ -182,7 +194,7 @@ def cover_tex(npages):
         a(r'\node[anchor=west,font=\KoMed\fontsize{10.4}{13}\selectfont] at (%s,%s){%s};' % (X(x0), X(y), lab))
         a(r'\draw[dotted,line width=.6pt](%s,%s)--(%s,%s);' % (X(218), X(y), X(520), X(y)))
         a(r'\node[anchor=west,font=\KoMed\fontsize{10.4}{13}\selectfont] at (%s,%s){%s};' % (X(532), X(y), rng))
-    a(r'\node[anchor=west,font=\KoMed\fontsize{9.6}{13}\selectfont,text=black!70] at (%s,%s){문항 수: 148문항 (Ⅲ단원 63 · Ⅳ단원 85)};' % (X(113), X(783)))
+    a(r'\node[anchor=west,font=\KoMed\fontsize{9.6}{13}\selectfont,text=black!70] at (%s,%s){%s};' % (X(113), X(783), COUNTTXT))
     a(r'\draw[line width=.5pt,fill=black!8](%s,%s)rectangle(%s,%s);' % (X(81), X(832), X(627), X(877)))
     a(r'\node[anchor=center,font=\KoMed\fontsize{12.5}{15}\selectfont] at (%s,%s){※ 시험이 시작되기 전까지 표지를 넘기지 마십시오.};' % (X(354), X(854.5)))
     a(r'\node[anchor=center,font=\KoMed\fontsize{19}{23}\selectfont] at (%s,%s){%s};' % (X(354), X(911), ORG))
@@ -212,9 +224,9 @@ def quick_tex(items, sols):
     s += (r'\setlength{\columnseprule}{.4pt}\setlength{\columnsep}{9mm}\begin{multicols}{2}\fontsize{8.5}{14}\selectfont\RaggedRight\setlength{\parskip}{1.6mm}' + '\n')
     prev = None
     for k, (x, sol) in enumerate(zip(items, sols)):
-        if x['sub'] != prev:
+        if (x.get('hwsub') or x['sub']) != prev:
             s += r'\par\vspace{1.2mm}{\KoBold\fontsize{8.6}{12}\selectfont %s}\par\vspace{.6mm}' % unit_label(x).replace(r'\quad', '·')
-            prev = x['sub']
+            prev = x.get('hwsub') or x['sub']
         a_tex = circ_tex(sol[0]) if re.fullmatch(r'[①②③④⑤,\s]+', sol[0]) else sol[0]
         s += r'\par\noindent\hangindent=8mm\hangafter=1\makebox[8mm][l]{\bfseries %d.}%s' % (k + 1, a_tex)
     s += r'\label{lbl:q2}\end{multicols}\clearpage' + '\n'
@@ -247,6 +259,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fonts', required=True)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--preset', default=None)
     a = ap.parse_args()
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
@@ -257,9 +270,14 @@ def main():
         shutil.copy(src, fdst)
     figd = os.path.join(out, 'fig'); os.makedirs(figd, exist_ok=True)
     items = load()
+    global NITEMS, COUNTTXT
+    NITEMS = len(items)
+    from collections import Counter
+    cnt = Counter((x.get('hwsub') or x['sub']).split('-')[0] for x in items)
+    COUNTTXT = '문항 수: %d문항 (%s)' % (NITEMS, ' · '.join('%s단원 %d' % (k, v) for k, v in sorted(cnt.items())))
     for x in items:
-        for m in re.finditer(r'fig/hw/([\w.]+\.png)', x['q'] + x['exp']):
-            shutil.copy(os.path.join(ROOT, 'fig', 'hw', m.group(1)), figd)
+        for m in re.finditer(r'fig/((?:ph)?hw)/([\w.\-]+\.png)', x['q'] + x['exp']):
+            shutil.copy(os.path.join(ROOT, 'fig', m.group(1), m.group(2)), figd)
     from fontTools.ttLib import TTFont
     cm = TTFont(os.path.join(fdst, 'HYHWPEQ.ttf')).getBestCmap()
     rng = ','.join('"%04X' % k for k in sorted(cm) if not 0xE000 <= k < 0xF900 and not 0x2500 <= k < 0x2580 and k not in (0x203B, 0x2302, 0x2317))
@@ -267,8 +285,9 @@ def main():
     blocks = []
     prev = None
     for k, x in enumerate(items):
-        lab = unit_label(x) if x['sub'] != prev else ''
-        prev = x['sub']
+        key = x.get('hwsub') or x['sub']
+        lab = unit_label(x) if key != prev else ''
+        prev = key
         blocks.append(block(k + 1, x, lab))
     hs = measure(out, pre, blocks)
     P, body, cols = probpages(blocks, hs, len(items))

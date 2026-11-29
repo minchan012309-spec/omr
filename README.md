@@ -13,7 +13,7 @@
 
 | 항목 | 값 (2026-11-27 저장소 집계) |
 |---|---|
-| 문제은행 문항 | **76,645문항** — 물질과 에너지 30,411 · 인공지능 수학 24,479 · 화법과 언어 11,950 · 세포와 물질대사 5,305 · 역학과 에너지 4,500 |
+| 문제은행 문항 | **76,813문항** — 물질과 에너지 30,411 · 인공지능 수학 24,479 · 화법과 언어 11,950 · 세포와 물질대사 5,305 · 역학과 에너지 4,668 |
 | 문항 유형 | 289개(유형 이름 기준), 모든 문항에 고유 코드(예: `G-cm05-0002`) |
 | 교재 문항 | 1,882문항(개념 · OX · 빈칸 · 기초 · 서술형) |
 | 데이터베이스 | PostgreSQL 표 36개 · 외래키 51개 · 행 수준 보안 정책 76개 · SQL 함수 92개 (`setup.sql`, `supabase/sql_*.sql`) |
@@ -175,7 +175,7 @@ index.html        앱 전체 (HTML/CSS/JS)
 bank/             물질과 에너지 문제 은행 (유형별 JSON, 필요할 때만 불러옴)
 cm/               세포와 물질대사: data.json(교재), 문제 은행 JSON, fig/(그림)
 ph/               역학과 에너지: data.json(교재), concept.json(개념서), 문제 은행 JSON(유형별, 그림은 SVG로 문항에 포함)
-tools/ph/          역학과 에너지 문제 생성기(파이썬). `python3 tools/ph/make_ph.py` 로 ph/ 전체를 다시 만듭니다(AUTHORS.md 참고)
+tools/ph/          역학과 에너지 문제 생성기(파이썬). `python3 tools/ph/make_ph.py` 로 ph/ 전체를 다시 만듭니다(AUTHORS.md 참고). `tools/ph/hwbuildup/` 은 해원고 부교재(HWP)에서 빌드업 학습지 2264-3736(168문항) · PDF 를 만드는 변환기(README 참고)
 hl/               화법과 언어: data.json(교재), concept.json(개념서), index.json, hlNNN.json(유형별 문제 은행)
 tools/hl/          화법과 언어 생성기(파이썬). `python3 tools/hl/make_hl.py` 로 hl/ 전체를 다시 만듭니다(`--skip-bank` 는 은행을 건너뜀)
 fig/              물질과 에너지 교재 그림

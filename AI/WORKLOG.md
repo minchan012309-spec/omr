@@ -1,5 +1,21 @@
 # WORKLOG — 최근 작업 기록 (새 기록을 맨 위에)
 
+## 2026-11-29 · AI · funny-albattani-o8d88f (해원고 역학과 에너지 빌드업 · 학습지 2264-3736)
+- 한 일: 학교 한글(HWP) 문제지 4개(수준별 평가 Ⅱ·Ⅲ단원 하·중·상, 형성 평가 Ⅱ·Ⅲ단원)에서 기말 범위인 열역학 제1법칙(Ⅱ-3)~정상파(Ⅲ-5) **168문항**을 하·중·상, 형성 평가 구분 없이 소단원 순서대로 다시 모아 「물질과 에너지」 빌드업(학습지 2264-3735)과 같은 방식으로 역학과 에너지에 올림.
+  - 변환기 `tools/ph/hwbuildup/`: HWP 5 레코드를 직접 읽어 문단 · 표 · 글상자 · 수식 · 그림을 얻고, 한글 수식 → MathML, 그림은 문서 안의 그림을 PNG 로(잘라내기 적용, (가) (나) 이름표 새김), 묶음 문제 `[145~147]` 는 공통 지문 · 그림을 각 문항에 넣음, 정답 · 해설은 번호로 맞춤.
+  - 문제은행: `ph/phw3`~`phw10`(5지선다) · `phw3e`~`phw10e`(서술형) 16개 태그, 코드 `G-phw*-NNNN`(수준별은 원 번호, 형성 평가는 400대 · 500대), 그림 `fig/phhw/`(149개). `ph/index.json` 에 `hw:1` 항목으로 등록(소단원은 기존 Ⅱ-A 열역학 제1법칙 · Ⅱ-B 열기관과 열역학 제2법칙 · Ⅲ-A 단진동 · Ⅲ-B 탄성파 · Ⅲ-C 소리에 들어감). `tools/ph/make_ph.py` 가 색인을 다시 만들어도 phw 항목은 남도록 함.
+  - PDF: `tools/me/buildup/build.py` 를 `--preset` 으로 과목 · 문항 · 소단원 이름을 받게 일반화(물질과 에너지 기본값은 그대로). 표지 → 문제 60쪽 → 뒷면 → 빠른 정답 → 정답 및 해설 총 83쪽, `presets/ph-haewon-buildup.pdf`(2.5MB). `conv.py` 에 그리스 문자(π ω λ …) 수식 추가.
+  - 앱: `index.html` `PRESETS` 에 `ph-haewon-buildup`(번호 2264-3736, 같은 선생님 계정 해시) 추가 — 자동 등록 · 잠금 · QR/번호로 열면 「몇 쪽을 채점할까요?」(60쪽) · 다시 출력(빌드업 PDF / 앱 인쇄 양식) · 복제. 표지 과목명은 프리셋의 `subject`. 재출제는 역학과 에너지에서는 변형 문항이 없어 같은 소단원 · 유형 · 난이도의 다른 문제로 바꿈(서술형은 문제은행에 같은 유형이 없어 원본 유지). `sw.js` VER `solvi-v247`.
+- 추가: 문제지 쪽 QR 을 올려 아랫선을 쪽 번호 상자 아랫선에 맞추고 왼쪽 「QR을 찍거나…」 문구 삭제(`tools/me/buildup/build.py`), 물질과 에너지 · 역학과 에너지 PDF 둘 다 다시 만듦(문제 53쪽 · 60쪽, 쪽 배치 그대로). `sw.js` VER `solvi-v248`.
+- 바뀐 파일: `index.html`, `sw.js`, `ph/index.json`, `ph/phw*.json`(16), `fig/phhw/`, `presets/ph-haewon-buildup.json`·`.pdf`, `tools/ph/hwbuildup/`(새), `tools/ph/make_ph.py`, `tools/me/buildup/build.py`·`conv.py`, `tests/preset-ph.cjs`(새), `tests/run.cjs`, `README.md`, `AI/WORKLOG.md`
+- 확인: PDF 를 이미지로 뽑아 문제 쪽 1~60쪽(수식 · 그림 · 보기 · 표 · 선지)과 정답 및 해설 일부 쪽(64~65 · 74~75 · 80~81)을 눈으로 확인(해설 나머지 쪽은 같은 코드로 만들어져 직접 보지 않음). `tests/preset-ph.cjs`(등록 · 쪽 채점 · 재출제), 기존 `preset-worksheet.cjs` · `buildup-page-grade.cjs` 통과. 앱에서 문항 1280px 화면 직접 확인.
+- 남은 일 · 주의
+  - 수준별 평가는 문서에 소단원 표시가 없어 번호 범위로 나눴다(`make_bank.py` `RANGES2/3`). 경계(예: 중 181번을 Ⅱ-3 로)를 학교와 다르게 보면 그 표만 고치고 다시 돌리면 됨. Ⅱ-1 · Ⅱ-2(단열 · 이상 기체 법칙)는 시험 범위 밖이라 뺌.
+  - 정답 · 해설은 학교 해설을 그대로 옮김: 서술형 일부는 「해설 참조」, 일부 문항은 해설이 항목별로 일부만 있음(원문 그대로).
+  - 몇 선지는 원문이 「머리글 + ① 값 값」 모양의 표라서 머리글이 선지 위 글로 나옴(예: 수준별 253 · 270 · 292번).
+  - 필적 확인 문구(표지)는 임의로 지음 — 바꾸려면 `tools/ph/hwbuildup/install.py` 의 `PHRASE` 와 `presets/ph-haewon-buildup.json` 의 `phrase` 를 같이 고치고 PDF 를 다시 만들 것.
+  - 실제 아이패드 · 안드로이드에서 쪽 채점 · PDF 내려받기는 확인 못 함.
+
 ## 2026-11-28 · AI · main (커밋 기록 정리)
 - 한 일: main 전체 커밋 기록에서 AI 도구 흔적 정리(작성자를 KIM MIN CHAN으로 통일, 공동 작성자 · 세션 링크 줄 삭제, 커밋 메시지 속 브랜치 접두어 정리), 기록 전체에서 AI 도구 설정 파일 제거. AI 관련 문서 · 스킬을 AI/ 폴더로 모음.
 - 바뀐 파일: AGENTS.md → AI/AGENTS.md, WORKLOG.md → AI/WORKLOG.md, .agents/skills → AI/skills, skills-lock.json → AI/skills-lock.json, docs/superpowers → AI/plans, README.md · docs/README-history.md 링크
