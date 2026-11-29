@@ -51,6 +51,11 @@ def make_bank(n):
         index[tag] = {'lv': dict(lv), 'label': ty['label'], 'sub': ty['sub'], 'subname': ty['subname'], 'n': len(ent)}
         tot += len(ent)
         print('%s %-30s %3d  %s' % (tag, ty['label'][:28], len(ent), dict(errs.most_common(2)) if errs else ''))
+    # 해원고 부교재 원본(phw*, tools/ph/hwbuildup 가 만든 것)은 생성기와 무관하므로 색인에 그대로 남긴다
+    old = os.path.join(OUT, 'index.json')
+    if os.path.exists(old):
+        for k, v in json.load(open(old, encoding='utf-8')).items():
+            if k.startswith('phw'): index[k] = v
     dump(os.path.join(OUT, 'index.json'), index)
     print('문제 은행 총', tot)
     return bank_sigs, tot

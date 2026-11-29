@@ -20,6 +20,8 @@ MSYM = {'−': '-', '-': '-', '×': r'\times', '·': r'\cdot', '⋅': r'\cdot', 
         '≈': r'\approx', '∴': r'\therefore', '℃': '℃', '°': r'^{\circ}', 'Δ': r'\Delta', '≤': r'\le', '≥': r'\ge',
         '<': '<', '>': '>', '=': '=', '+': '+', '/': '/', '%': r'\%', '±': r'\pm', '∼': r'\sim', '✓': r'\checkmark'}
 OPS = set('+-=<>') | {r'\times', r'\cdot', r'\rightarrow', r'\rightleftarrows', r'\approx', r'\le', r'\ge', r'\pm'}
+GREEK = {'α': r'\alpha ', 'β': r'\beta ', 'γ': r'\gamma ', 'δ': r'\delta ', 'θ': r'\theta ', 'λ': r'\lambda ', 'μ': r'\mu ',
+         'π': r'\pi ', 'ρ': r'\rho ', 'σ': r'\sigma ', 'φ': r'\varphi ', 'ω': r'\omega ', 'τ': r'\tau ', 'ε': r'\varepsilon ', 'η': r'\eta '}
 ITAL = {'𝑎': 'a', '𝑔': 'g', '𝑙': 'l', '𝑞': 'q', '𝑠': 's'}
 
 # 수식 문자: ASCII 영숫자·기호·공백 + 위 유니코드 기호
@@ -91,6 +93,7 @@ def mml(n):
     if t == 'mi':
         s = n.get_text()
         if s == 'Δ': return r'\Delta '
+        if s in GREEK: return GREEK[s]
         if len(s) == 1 and s.isascii() and n.get('mathvariant') != 'normal':
             return s
         if s in ITAL: return ITAL[s]
